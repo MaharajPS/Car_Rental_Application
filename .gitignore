@@ -1,0 +1,15 @@
+# ===== BACKEND (Spring Boot) =====
+backend/target/
+backend/.mvn/wrapper/
+backend/.idea/
+backend/*.log
+
+# ===== FRONTEND (React) =====
+frontend/node_modules/
+frontend/build/
+frontend/.env
+frontend/.vscode/
+
+# ===== OS / IDE files =====
+.DS_Store
+Thumbs.db
