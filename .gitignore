@@ -13,3 +13,9 @@ frontend/.vscode/
 # ===== OS / IDE files =====
 .DS_Store
 Thumbs.db
+
+# ==== Secrets / config files ====
+backend/src/main/resources/application.properties
+backend/src/main/resources/CarRental.json   # your Google service account key
+
+
