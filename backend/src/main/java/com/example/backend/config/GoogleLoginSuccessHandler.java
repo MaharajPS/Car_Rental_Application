@@ -1,22 +1,27 @@
 package com.example.backend.config;
-import com.example.backend.model.User;
-import com.example.backend.repository.UserRepository;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.beans.factory.annotation.Autowired;
+
+import java.io.IOException;
+import java.util.Optional;
+
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
 
-import java.io.IOException;
-import java.util.Optional;
+import com.example.backend.model.User;
+import com.example.backend.repository.UserRepository;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 @Component
 public class GoogleLoginSuccessHandler implements AuthenticationSuccessHandler {
 
-    @Autowired
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
+
+    public GoogleLoginSuccessHandler(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request,
@@ -29,18 +34,26 @@ public class GoogleLoginSuccessHandler implements AuthenticationSuccessHandler {
         String email = oauthUser.getAttribute("email");
         String name = oauthUser.getAttribute("name");
 
-        Optional<User> existingUser = userRepository.findByEmail(email);
+        Optional<User> existing = userRepository.findByEmail(email);
 
-        if (existingUser.isEmpty()) {
-            User newUser = new User();
-            newUser.setName(name);
-            newUser.setEmail(email);
-            newUser.setPassword(null);
-            newUser.setRole(User.Role.USER);
-            newUser.setAuthProvider(User.AuthProvider.GOOGLE);
-            userRepository.save(newUser);
+        // ✅ Existing user
+        if (existing.isPresent()) {
+            Long userId = existing.get().getId();
+            response.sendRedirect("http://localhost:3000/google-success?userId=" + userId);
+            return;
         }
 
-        response.sendRedirect("http://localhost:3000/cars");
+        // ✅ New user → create
+        User newUser = new User();
+        newUser.setName(name);
+        newUser.setEmail(email);
+        newUser.setPassword(null);
+        newUser.setRole(User.Role.USER); // default USER
+        newUser.setAuthProvider(User.AuthProvider.GOOGLE);
+
+        User saved = userRepository.save(newUser);
+
+        // ✅ send to choose role
+        response.sendRedirect("http://localhost:3000/choose-role?userId=" + saved.getId());
     }
 }

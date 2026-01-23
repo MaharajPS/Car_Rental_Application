@@ -12,6 +12,7 @@ public class BookingResponse {
     public double taxAmount;
     public double platformFee;
     public double finalAmount;
+    
     public Long getBookingId() {
         return bookingId;
     }

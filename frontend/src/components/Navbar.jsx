@@ -18,6 +18,8 @@ export default function Navbar() {
 
         <div className="flex gap-4 items-center flex-wrap">
           <Link to="/cars" className="hover:text-yellow-400">Cars</Link>
+          <Link to="/account" className="hover:text-yellow-400">Account</Link>
+
           <Link to="/bookings" className="hover:text-yellow-400">My Bookings</Link>
 
           {user ? (

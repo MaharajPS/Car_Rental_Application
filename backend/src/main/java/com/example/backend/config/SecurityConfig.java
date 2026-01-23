@@ -1,6 +1,8 @@
 package com.example.backend.config;
 
 
+import java.util.List;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -10,10 +12,15 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
 
-import java.util.List;
-
 @Configuration
 public class SecurityConfig {
+
+    private final GoogleLoginSuccessHandler googleLoginSuccessHandler;
+
+    public SecurityConfig(GoogleLoginSuccessHandler googleLoginSuccessHandler) {
+        this.googleLoginSuccessHandler = googleLoginSuccessHandler;
+    }
+
 
     @Bean
     public BCryptPasswordEncoder passwordEncoder() {
@@ -26,8 +33,8 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
             .oauth2Login(oauth -> oauth
-                    .successHandler(new GoogleLoginSuccessHandler())
-            );
+                        .successHandler(googleLoginSuccessHandler)
+                );
 
         return http.build();
     }
